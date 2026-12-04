@@ -107,9 +107,9 @@ public class TranslateService {
         if (from.equals(to)) to = from.equals("ru") ? "kz" : "ru";
         final String target = to, source = from;
         boolean phrase = word.trim().contains(" ");
-        CompletableFuture<String> wordF = CompletableFuture.supplyAsync(() -> mm(word, source, target));
+        CompletableFuture<String> wordF = CompletableFuture.supplyAsync(() -> tr(word, source, target));
         CompletableFuture<String> ctxF = phrase ? CompletableFuture.completedFuture("")
-                : CompletableFuture.supplyAsync(() -> { try { return mm(ctx.replaceAll("^…|…$", ""), source, target); } catch (Exception e) { return ""; } });
+                : CompletableFuture.supplyAsync(() -> { try { return tr(ctx.replaceAll("^…|…$", ""), source, target); } catch (Exception e) { return ""; } });
         Map<String, Object> out = new LinkedHashMap<>();
         try {
             out.put("translation", wordF.get());
@@ -121,6 +121,27 @@ public class TranslateService {
         out.put("lemma", ""); out.put("pos", ""); out.put("note", "");
         out.put("ai", false);
         return out;
+    }
+
+    /** Сначала Google (бесплатный адрес без ключа), если не вышло — MyMemory. */
+    private String tr(String text, String from, String to) {
+        try { return gtx(text, from, to); }
+        catch (Exception e) { return mm(text, from, to); }
+    }
+
+    private String gtx(String text, String from, String to) throws Exception {
+        String q = text.length() > 1000 ? text.substring(0, 1000) : text;
+        String url = "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=" + MM.get(from)
+                + "&tl=" + MM.get(to) + "&q=" + URLEncoder.encode(q, StandardCharsets.UTF_8);
+        HttpResponse<String> res = http.send(HttpRequest.newBuilder(URI.create(url))
+                .header("User-Agent", "Mozilla/5.0")
+                .timeout(Duration.ofSeconds(10)).GET().build(), HttpResponse.BodyHandlers.ofString());
+        if (res.statusCode() != 200) throw new TranslateException("fail");
+        StringBuilder sb = new StringBuilder();
+        for (JsonNode part : json.readTree(res.body()).path(0)) sb.append(part.path(0).asText(""));
+        String tx = sb.toString().trim();
+        if (tx.isEmpty()) throw new TranslateException("fail");
+        return tx;
     }
 
     private String mm(String text, String from, String to) {

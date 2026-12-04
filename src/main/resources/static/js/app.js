@@ -345,7 +345,30 @@ $("fab").onclick = () => { if (pend) ask(pend.toString().replace(/\s+/g, " ").tr
 addEventListener("scroll", hideFab, { passive: true });
 
 let ctl = null, lastQ = null;
-function defTarget() { if (S.target) return S.target; const l = RD?.b.lang; return l === "kz" ? "ru" : l === "en" ? (S.ui === "kz" ? "kz" : "ru") : (S.ui === "kz" ? "kz" : "en"); }
+function defTarget() { const l = RD?.b.lang; if (S.target && S.target !== l) return S.target; return l === "kz" ? "ru" : l === "en" ? (S.ui === "kz" ? "kz" : "ru") : (S.ui === "kz" ? "kz" : "en"); }
+/* Запасной перевод прямо из браузера читателя, если сервер не смог */
+const LC = { ru: "ru", kz: "kk", en: "en" };
+async function trOne(q, from, to, signal) {
+ q = q.slice(0, 450);
+ try {
+  const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=${LC[from]}&tl=${LC[to]}&q=${encodeURIComponent(q)}`, { signal });
+  const j = await r.json(), tx = (j[0] || []).map(p => p[0]).join("").trim();
+  if (tx) return tx;
+ } catch (e) { if (e?.name === "AbortError") throw e; }
+ const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${LC[from]}%7C${LC[to]}`, { signal });
+ const j = await r.json(), tx = j?.responseData?.translatedText || "";
+ if (!tx || /MYMEMORY WARNING/.test(tx)) throw new Error("rate");
+ return tx;
+}
+async function browserTr(word, ctx, from, to, signal) {
+ if (!LC[from]) from = "ru";
+ if (from === to) to = from === "ru" ? "kz" : "ru";
+ try {
+  const phrase = /\s/.test(word.trim());
+  const [tr, mean] = await Promise.all([trOne(word, from, to, signal), phrase ? "" : trOne(ctx.replace(/^…|…$/g, ""), from, to, signal).catch(() => "")]);
+  return { translation: tr, meaning: mean, lemma: "", pos: "", note: "", ai: false };
+ } catch (e) { if (e?.name === "AbortError") throw e; return null; }
+}
 function closeDict() { ctl?.abort(); $("dict").hidden = true; }
 async function ask(word, ctx) {
  if (!word || !RD) return;
@@ -360,7 +383,8 @@ async function ask(word, ctx) {
  $("tgt").onchange = e => { S.target = e.target.value; save(); ask(lastQ.word, lastQ.ctx); };
  const body = $("dbody");
  try {
-  const r = await api("/translate", { method: "POST", body: { word, ctx, from: b.lang, to: tg, book: b.title + (b.author ? ", " + b.author : "") }, signal: ctl.signal });
+  const r = await api("/translate", { method: "POST", body: { word, ctx, from: b.lang, to: tg, book: b.title + (b.author ? ", " + b.author : "") }, signal: ctl.signal })
+   .catch(async e => { if (e?.name === "AbortError") throw e; const x = await browserTr(word, ctx, b.lang, tg, ctl.signal); if (!x) throw e; return x; });
   body.innerHTML = "";
   const add = (cls, txt, tag = "div") => { if (!txt) return; const n = document.createElement(tag); n.className = cls; n.textContent = txt; body.append(n); };
   if (r.lemma && r.lemma.toLowerCase() !== word.toLowerCase()) $("dw").textContent = word + " → " + r.lemma;
