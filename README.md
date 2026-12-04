@@ -58,3 +58,11 @@ java -jar target/shyraq.jar
 ```
 Консоль базы данных для просмотра таблиц: http://localhost:8080/h2-console
 (JDBC URL `jdbc:h2:file:./data/shyraq`, пользователь `sa`, пароль пустой).
+
+## Сайт в интернете (Render)
+
+В репозитории есть `Dockerfile` и `render.yaml`. Чтобы выложить сайт:
+откройте https://render.com/deploy?repo=https://github.com/erkenaznur22-dot/shyraq ,
+войдите через GitHub, придумайте пароль администратора (поле `SHYRAQ_ADMIN_PASSWORD`) и нажмите **Deploy**.
+Бесплатный тариф засыпает через 15 минут без посетителей (первое открытие потом ~1 минута),
+а база H2 там временная: после перезапуска сервера загруженные книги и пользователи пропадают.

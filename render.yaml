@@ -1,0 +1,14 @@
+# Настройки для Render: render.com/deploy?repo=https://github.com/erkenaznur22-dot/shyraq
+services:
+  - type: web
+    name: shyraq
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      # Пароль администратора admin@shyraq.kz: Render спросит его при создании
+      - key: SHYRAQ_ADMIN_PASSWORD
+        sync: false
+      # Консоль базы данных в интернете не открываем
+      - key: SPRING_H2_CONSOLE_ENABLED
+        value: "false"
