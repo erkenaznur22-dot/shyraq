@@ -1,0 +1,112 @@
+[
+ {
+  "title": "Последний фонарщик",
+  "author": "Рассказ для «Шырақ»",
+  "lang": "ru",
+  "genre": "Рассказ",
+  "desc": "В маленьком городе у моря остался один-единственный газовый фонарь. И один человек, который каждый вечер его зажигает.",
+  "chapters": [
+   {
+    "t": "Глава 1. Улица Песчаная",
+    "p": [
+     "В городе Каменный Мыс фонари давно стали электрическими. Они загорались сами, ровно в шесть вечера, и никто уже не помнил, что когда-то их зажигали руками.",
+     "Никто, кроме старика Ильи Матвеевича. На самом краю улицы Песчаной, там, где мостовая упиралась в дюны, стоял последний газовый фонарь. Его забыли заменить, а потом забыли и про него самого.",
+     "Каждый вечер Илья Матвеевич выходил из дома с длинным шестом, неторопливо поднимался по трём ступенькам к фонарю и открывал стеклянную дверцу. Пламя вспыхивало синим, затем становилось золотым, и на песке появлялся тёплый круг света.",
+     "— Зачем вы это делаете? — спросила однажды девочка в жёлтом плаще. — Там ведь никто не ходит.",
+     "— Ходят, — ответил старик. — Просто ты их пока не видишь."
+    ]
+   },
+   {
+    "t": "Глава 2. Те, кто приходит на свет",
+    "p": [
+     "Девочку звали Асель. Она приехала к бабушке на всё лето и скучала так, как умеют скучать только дети в чужом городе.",
+     "На следующий вечер она пришла к фонарю раньше старика и села на ступеньку. Когда пламя загорелось, она увидела, как из темноты к свету потянулись мотыльки, потом прибежал рыжий кот, потом медленно подошёл рыбак с сетью на плече и закурил, глядя на море.",
+     "— Видишь? — сказал Илья Матвеевич. — Свет — это приглашение. Люди не всегда знают, куда идти. Но если где-то горит огонь, значит, там кто-то о тебе подумал.",
+     "Асель долго молчала. Потом спросила, можно ли ей завтра самой открыть дверцу."
+    ]
+   },
+   {
+    "t": "Глава 3. Шест",
+    "p": [
+     "К концу лета Асель зажигала фонарь лучше, чем старик. Она знала, на сколько повернуть кран, как защитить огонь от ветра и почему стекло нужно протирать именно газетой.",
+     "В последний вечер Илья Матвеевич не пришёл. Асель ждала, пока небо не стало совсем фиолетовым, а потом взяла шест, прислонённый к его калитке, и поднялась по трём ступенькам.",
+     "Пламя вспыхнуло синим, затем золотым. Из окна дома напротив кто-то помахал ей рукой. Это был старик: он сидел у окна в пледе и улыбался.",
+     "Утром Асель уехала. Но в её чемодане, между книгами и ракушками, лежала маленькая медная табличка: «Хранитель фонаря. Улица Песчаная»."
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Ақ бораннан кейін",
+  "author": "«Шырақ» үшін әңгіме",
+  "lang": "kz",
+  "genre": "Әңгіме",
+  "desc": "Қысқы даладағы ауыл, үш күнге созылған боран және бір кітаптың арқасында табылған жол.",
+  "chapters": [
+   {
+    "t": "Бірінші бөлім. Боран",
+    "p": [
+     "Қыс сол жылы ерте келді. Қараша айының басында-ақ дала аппақ болып, ауылдың үстінде сұр бұлттар тұрып алды.",
+     "Бір күні таңертең жел күшейіп, ақ боран басталды. Үш күн бойы есіктен шығуға мүмкін болмады. Мектеп жабылды, жол көрінбей кетті.",
+     "Он екі жасар Нұрлан атасының үйінде отырды. Пеште от жанып тұрды, ал терезеден тек ақ қараңғылық көрінді.",
+     "— Ата, боран қашан басылады? — деп сұрады ол.",
+     "— Дала асықпайды, балам, — деді атасы. — Біз де асықпайық. Кітап оқып отыр."
+    ]
+   },
+   {
+    "t": "Екінші бөлім. Ескі кітап",
+    "p": [
+     "Атасының сандығында ескі кітап жатыр екен. Мұқабасы тозған, беттері сарғайған, бірақ ішінде қолмен салынған карталар бар.",
+     "Нұрлан кітапты ашып, жұлдыздар туралы оқыды. Ертеде көшпенділер түнде жолды Темірқазық жұлдызы арқылы тапқан. Ол ешқашан орнынан қозғалмайды, сондықтан адастырмайды.",
+     "— Ата, сен де жұлдызбен жол таба аласың ба? — деп сұрады Нұрлан.",
+     "Атасы күлімсіреді: — Бұрын таба алатынмын. Енді көзім әлсіз. Сен үйрен."
+    ]
+   },
+   {
+    "t": "Үшінші бөлім. Темірқазық",
+    "p": [
+     "Төртінші күні боран басылды. Аспан ашылып, түнде жұлдыздар жарқырап шықты.",
+     "Сол кеште көрші ауылдан шыққан жүк көлігі жолдан адасып қалды. Жүргізуші телефонмен хабарласып, қай жаққа жүрерін білмейтінін айтты.",
+     "Нұрлан далаға шығып, аспанға қарады. Кітаптағы суретті есіне түсіріп, Жетіқарақшыны тапты, одан Темірқазықты көрді.",
+     "— Темірқазыққа қарай жүріңіз, ағай! Ауыл сол жақта! — деп айқайлады ол телефонға.",
+     "Бір сағаттан кейін көліктің шамы ауылдың шетінде жылт етті. Атасы немересінің иығынан қағып: «Міне, енді сен де жол табушысың», — деді."
+    ]
+   }
+  ]
+ },
+ {
+  "title": "The Library at the Edge of the Map",
+  "author": "A story for Shyraq",
+  "lang": "en",
+  "genre": "Short story",
+  "desc": "A girl finds a library that only appears on old maps, where every book is still waiting for its first reader.",
+  "chapters": [
+   {
+    "t": "I. The Blank Corner",
+    "p": [
+     "Every map in Grandfather's study had a blank corner. Mountains, rivers and towns filled the rest of the paper, but the lower right edge was always empty, as if the mapmaker had simply run out of ink.",
+     "Mira noticed it on a rainy afternoon. She laid six maps side by side on the floor and saw that the blank corners were not the same size. They grew larger on the newer maps, as though something there was slowly being forgotten.",
+     "On the oldest map, drawn in brown ink, the corner was not blank at all. A tiny square building stood there, with one word written beneath it in careful letters: Library."
+    ]
+   },
+   {
+    "t": "II. The Road That Wasn't There",
+    "p": [
+     "The next morning Mira packed an apple, a pencil and the oldest map. She followed the river south until the paved road became gravel, and the gravel became grass.",
+     "Where the map showed the library, there was only a low hill covered in heather. She almost turned back. Then the wind lifted the grass, and she saw a stone step, then another, leading down into the hill.",
+     "At the bottom was a wooden door with a brass handle shaped like an open book. It was not locked."
+    ]
+   },
+   {
+    "t": "III. The First Reader",
+    "p": [
+     "Inside, shelves rose higher than she could see. The air smelled of paper and candle wax. Every book she touched had uncut pages: no one had ever opened them.",
+     "An old librarian looked up from her desk. \"You're late,\" she said kindly. \"These books were written for people who haven't been born yet, and for people who stopped reading too early. They wait.\"",
+     "\"What happens when someone reads them?\" Mira asked.",
+     "\"The map remembers this place a little better,\" the librarian said, and handed her a small knife for cutting pages.",
+     "Mira chose a thin green book and sat down by the candle. When she got home that evening, the blank corner on Grandfather's newest map had become slightly smaller."
+    ]
+   }
+  ]
+ }
+]
