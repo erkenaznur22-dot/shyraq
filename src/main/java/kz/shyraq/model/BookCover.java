@@ -1,5 +1,8 @@
 package kz.shyraq.model;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import jakarta.persistence.*;
 
 /** Картинка обложки книги. Лежит отдельно от книги, чтобы список книг грузился быстро. */
@@ -12,8 +15,8 @@ public class BookCover {
     @Column(length = 40, nullable = false)
     private String mime;
 
-    @Lob
-    @Column(nullable = false, columnDefinition = "BLOB")
+    @JdbcTypeCode(SqlTypes.LONG32VARBINARY)   // H2: BLOB, PostgreSQL: bytea
+    @Column(nullable = false)
     private byte[] data;
 
     public BookCover() {}

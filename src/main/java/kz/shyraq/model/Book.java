@@ -1,5 +1,8 @@
 package kz.shyraq.model;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import jakarta.persistence.*;
 import java.time.Instant;
 
@@ -23,8 +26,8 @@ public class Book {
     @Column(length = 2000)
     private String description;
 
-    @Lob
-    @Column(nullable = false, columnDefinition = "CLOB")
+    @JdbcTypeCode(SqlTypes.LONG32VARCHAR)   // H2: CLOB, PostgreSQL: text
+    @Column(nullable = false)
     private String content;
 
     private int chapterCount;

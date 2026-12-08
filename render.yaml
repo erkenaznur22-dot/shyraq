@@ -12,3 +12,7 @@ services:
       # Консоль базы данных в интернете не открываем
       - key: SPRING_H2_CONSOLE_ENABLED
         value: "false"
+      # Постоянная база PostgreSQL (например, бесплатный Neon): postgresql://user:pass@host/db?sslmode=require
+      # Без неё книги хранятся во временной базе и пропадают после перезапуска.
+      - key: DATABASE_URL
+        sync: false
