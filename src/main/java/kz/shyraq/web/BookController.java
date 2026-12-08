@@ -30,11 +30,14 @@ public class BookController {
     private final BookService bookService;
     private final Auth auth;
     private final CoverRepository covers;
+    private final kz.shyraq.service.CoverFinder coverFinder;
 
     public BookController(BookRepository books, ProgressRepository progress, WordRepository words, UserRepository users,
-                          BookParser parser, BookService bookService, Auth auth, CoverRepository covers) {
+                          BookParser parser, BookService bookService, Auth auth, CoverRepository covers,
+                          kz.shyraq.service.CoverFinder coverFinder) {
         this.books = books; this.progress = progress; this.words = words; this.users = users;
         this.parser = parser; this.bookService = bookService; this.auth = auth; this.covers = covers;
+        this.coverFinder = coverFinder;
     }
 
     /** Каталог: опубликованные книги и свои (в том числе на проверке). */
@@ -101,6 +104,7 @@ public class BookController {
             img = CoverImage.prepare(pb.cover, pb.coverMime);
         }
         if (img != null) saveCover(b, img);
+        else coverFinder.findLater(b.getId());   // нет картинки — поищем обложку в интернете
         return Views.book(b, null, u.getDisplayName());
     }
 
