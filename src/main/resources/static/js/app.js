@@ -167,9 +167,11 @@ function openBook(id) {
   ${b.status === "REJECTED" && b.rejectReason ? `<p class="note-bad"><b>${t("reason")}:</b> ${esc(b.rejectReason)}</p>` : ""}
   ${b.status === "PENDING" ? `<p class="note-wait">${t("up_note")}</p>` : ""}
   ${b.desc ? `<p>${esc(b.desc)}</p>` : ""}
-  <div class="row"><button class="btn" id="go">${p ? t("continue") : t("start")}</button>${mineB || ME.role === "ADMIN" ? `<button class="btn ghost sm" id="del">${t("del")}</button>` : ""}</div>
+  <div class="row"><button class="btn" id="go">${p ? t("continue") : t("start")}</button>${mineB || ME.role === "ADMIN" ? `<button class="btn ghost sm" id="cv">${t("cover_change")}</button><button class="btn ghost sm" id="del">${t("del")}</button>` : ""}</div>
  </div>`);
  m.querySelector("#go").onclick = () => { m.remove(); location.hash = "#/read/" + b.id; };
+ const cvb = m.querySelector("#cv");
+ if (cvb) cvb.onclick = () => pickCover(b, () => { m.querySelector(".cover").outerHTML = cover(b); route(); });
  const del = m.querySelector("#del");
  if (del) del.onclick = async () => {
   if (!del.dataset.sure) { del.dataset.sure = "1"; del.textContent = t("confirm_del"); return; }
@@ -179,6 +181,23 @@ function openBook(id) {
 }
 
 /* ---------- загрузка книги (на проверку) ---------- */
+/* Показывает выбранную картинку как обложку ещё до загрузки */
+function coverPreview(input, box, info) {
+ let url = null;
+ const draw = () => { const f = input.files[0]; if (url) URL.revokeObjectURL(url); url = f ? URL.createObjectURL(f) : null; box.innerHTML = cover({ ...info(), cover: url }); };
+ input.onchange = draw; draw();
+}
+/* Сменить обложку у своей книги (или у любой — администратору) */
+function pickCover(b, done) {
+ const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/jpeg,image/png,image/webp";
+ inp.onchange = async () => {
+  const f = inp.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append("cover", f);
+  try { const nb = await api("/books/" + b.id + "/cover", { method: "POST", body: fd }); b.cover = nb.cover; toast(t("cover_saved")); done && done(nb); }
+  catch (x) { toast(x.message); }
+ };
+ inp.click();
+}
 function uploadDialog(file) {
  const m = modal(`<h3>${t("up_title")}</h3><p class="a">${t("up_note")}</p>
   <form id="uf" class="form">
@@ -186,10 +205,12 @@ function uploadDialog(file) {
    <label class="fld"><span>${t("up_opt_title")}</span><input id="uTitle" maxlength="250"></label>
    <label class="fld"><span>${t("up_opt_author")}</span><input id="uAuthor" maxlength="250"></label>
    <label class="fld"><span>${t("up_opt_desc")}</span><textarea id="uDesc" maxlength="2000" rows="3"></textarea></label>
+   <div class="fld"><span>${t("up_cover")}</span><div class="cvpick"><div id="uCvPrev"></div><div><input type="file" id="uCover" accept="image/jpeg,image/png,image/webp"><small>${t("up_cover_hint")}</small></div></div></div>
    <p class="err" id="uErr" hidden></p>
    <button class="btn wide" type="submit" id="uGo">${ME.role === "ADMIN" ? t("add_book") : t("up_send")}</button>
   </form>`, true);
  if (file) { const dt = new DataTransfer(); dt.items.add(file); m.querySelector("#uFile").files = dt.files; }
+ coverPreview(m.querySelector("#uCover"), m.querySelector("#uCvPrev"), () => ({ id: 0, title: m.querySelector("#uTitle").value || "…", author: m.querySelector("#uAuthor").value }));
  m.querySelector("#uf").onsubmit = async e => {
   e.preventDefault();
   const fd = new FormData();
@@ -197,6 +218,7 @@ function uploadDialog(file) {
   fd.append("title", m.querySelector("#uTitle").value);
   fd.append("author", m.querySelector("#uAuthor").value);
   fd.append("desc", m.querySelector("#uDesc").value);
+  const cf = m.querySelector("#uCover").files[0]; if (cf) fd.append("cover", cf);
   const go = m.querySelector("#uGo"), err = m.querySelector("#uErr");
   go.disabled = true; go.textContent = t("up_wait"); err.hidden = true;
   try {

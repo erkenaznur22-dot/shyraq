@@ -9,4 +9,7 @@ public class ParsedBook {
     public String author = "";
     public String lang = "ru";
     public List<Chapter> chapters = new ArrayList<>();
+    /** Обложка из файла (EPUB/FB2), если есть. */
+    public byte[] cover;
+    public String coverMime;
 }

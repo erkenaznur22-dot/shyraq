@@ -39,6 +39,10 @@ function ornament(n) {
  ][n % 4];
 }
 function cover(b) {
+ if (b.cover) return `<div class="cover pic"><img src="${esc(b.cover)}" alt="${esc(b.title)}" loading="lazy" onerror="this.parentNode.outerHTML=drawnCover(${esc(JSON.stringify({ id: b.id, title: b.title, author: b.author || "" }))})"></div>`;
+ return drawnCover(b);
+}
+function drawnCover(b) {
  const h = hash(b.id + b.title), [c1, c2] = PAL[h % PAL.length];
  return `<div class="cover" style="background:linear-gradient(155deg,${c1},${c2})">${ornament(h >>> 3)}<div class="ct">${esc(b.title)}</div><div class="ca">${esc(b.author || "")}</div></div>`;
 }

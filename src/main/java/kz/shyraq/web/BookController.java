@@ -6,6 +6,10 @@ import kz.shyraq.repo.*;
 import kz.shyraq.service.BookParser;
 import kz.shyraq.service.BookService;
 import kz.shyraq.service.ParsedBook;
+import kz.shyraq.service.CoverImage;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,11 +29,12 @@ public class BookController {
     private final BookParser parser;
     private final BookService bookService;
     private final Auth auth;
+    private final CoverRepository covers;
 
     public BookController(BookRepository books, ProgressRepository progress, WordRepository words, UserRepository users,
-                          BookParser parser, BookService bookService, Auth auth) {
+                          BookParser parser, BookService bookService, Auth auth, CoverRepository covers) {
         this.books = books; this.progress = progress; this.words = words; this.users = users;
-        this.parser = parser; this.bookService = bookService; this.auth = auth;
+        this.parser = parser; this.bookService = bookService; this.auth = auth; this.covers = covers;
     }
 
     /** Каталог: опубликованные книги и свои (в том числе на проверке). */
@@ -66,6 +71,7 @@ public class BookController {
                                       @RequestParam(value = "title", required = false) String title,
                                       @RequestParam(value = "author", required = false) String author,
                                       @RequestParam(value = "desc", required = false) String desc,
+                                      @RequestParam(value = "cover", required = false) MultipartFile coverFile,
                                       HttpSession s) {
         User u = auth.user(s);
         if (file.isEmpty()) throw ApiException.bad("empty", "Файл пустой");
@@ -86,7 +92,62 @@ public class BookController {
         if (u.isAdmin()) { b.setReviewedBy(u.getId()); b.setReviewedAt(java.time.Instant.now()); }
         bookService.setChapters(b, pb.chapters);
         books.save(b);
+        // обложка: картинка, которую выбрал читатель, иначе — из самого файла EPUB/FB2
+        CoverImage.Img img = null;
+        if (coverFile != null && !coverFile.isEmpty()) {
+            img = CoverImage.prepare(bytes(coverFile), coverFile.getContentType());
+            if (img == null) throw ApiException.bad("bad_cover", "Обложка должна быть картинкой JPG, PNG или WEBP до 5 МБ");
+        } else if (pb.cover != null) {
+            img = CoverImage.prepare(pb.cover, pb.coverMime);
+        }
+        if (img != null) saveCover(b, img);
         return Views.book(b, null, u.getDisplayName());
+    }
+
+    /** Картинка обложки. */
+    @GetMapping("/{id}/cover")
+    public ResponseEntity<byte[]> cover(@PathVariable Long id, HttpSession s) {
+        User u = auth.user(s);
+        canSee(id, u);
+        BookCover c = covers.findById(id).orElseThrow(ApiException::notFound);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(c.getMime()))
+                .cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(30)).cachePrivate())
+                .body(c.getData());
+    }
+
+    /** Поменять обложку (тот, кто загрузил книгу, или администратор). */
+    @PostMapping("/{id}/cover")
+    public Map<String, Object> setCover(@PathVariable Long id, @RequestParam("cover") MultipartFile file, HttpSession s) {
+        User u = auth.user(s);
+        Book b = books.findById(id).orElseThrow(ApiException::notFound);
+        if (!u.isAdmin() && !Objects.equals(b.getOwnerId(), u.getId())) throw ApiException.forbidden();
+        CoverImage.Img img = CoverImage.prepare(bytes(file), file.getContentType());
+        if (img == null) throw ApiException.bad("bad_cover", "Обложка должна быть картинкой JPG, PNG или WEBP до 5 МБ");
+        saveCover(b, img);
+        return Views.book(b, null, null);
+    }
+
+    /** Убрать обложку — снова будет рисованная. */
+    @DeleteMapping("/{id}/cover")
+    public Map<String, Object> dropCover(@PathVariable Long id, HttpSession s) {
+        User u = auth.user(s);
+        Book b = books.findById(id).orElseThrow(ApiException::notFound);
+        if (!u.isAdmin() && !Objects.equals(b.getOwnerId(), u.getId())) throw ApiException.forbidden();
+        if (covers.existsById(id)) covers.deleteById(id);
+        b.setCoverVer(0);
+        books.save(b);
+        return Views.book(b, null, null);
+    }
+
+    private void saveCover(Book b, CoverImage.Img img) {
+        covers.save(new BookCover(b.getId(), img.mime(), img.data()));
+        b.setCoverVer(b.getCoverVer() + 1);
+        books.save(b);
+    }
+
+    private static byte[] bytes(MultipartFile f) {
+        try { return f.getBytes(); } catch (IOException e) { throw ApiException.bad("bad_cover", "Не удалось прочитать картинку"); }
     }
 
     /** Удалить свою книгу (или любую — администратору). */
@@ -97,6 +158,7 @@ public class BookController {
         if (!u.isAdmin() && !Objects.equals(b.getOwnerId(), u.getId())) throw ApiException.forbidden();
         progress.deleteByBookId(id);
         words.deleteByBookId(id);
+        if (covers.existsById(id)) covers.deleteById(id);
         books.delete(b);
         return Map.of("ok", true);
     }

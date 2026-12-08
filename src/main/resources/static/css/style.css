@@ -79,6 +79,8 @@ a{color:inherit}
 .bk .a{font-size:13px;color:var(--muted);margin-top:-4px}
 .bk .bar{background:var(--line);margin-top:0}
 .cover{aspect-ratio:2/3;border-radius:6px 12px 12px 6px;position:relative;overflow:hidden;box-shadow:0 4px 12px rgba(29,36,51,.16);transition:transform .25s,box-shadow .25s;color:#fff;padding:14% 12%;display:flex;flex-direction:column}
+.cover.pic{padding:0;background:#e9e2d4}
+.cover.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .cover::before{content:"";position:absolute;left:5%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.18)}
 .cover .ct{font:600 1em/1.15 var(--serif);position:relative;font-size:clamp(12px,1.25vw,17px);overflow-wrap:break-word;hyphens:auto}
 .cover .ca{font-size:.62em;opacity:.8;margin-top:6px;position:relative;font-size:11px}
@@ -96,9 +98,9 @@ a{color:inherit}
 .empty{color:var(--muted);padding:20px 0}
 
 /* ---- карточка книги ---- */
-.modal{position:fixed;inset:0;z-index:50;background:rgba(17,21,30,.55);display:grid;place-items:center;padding:20px;animation:fade .2s}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(17,21,30,.55);display:grid;place-items:center;padding:20px;overflow-y:auto;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
-.mbox{background:var(--card);border-radius:24px;max-width:640px;width:100%;padding:28px;display:grid;grid-template-columns:170px 1fr;gap:26px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:up .25s}
+.mbox{background:var(--card);border-radius:24px;max-width:640px;width:100%;padding:28px;display:grid;grid-template-columns:170px 1fr;gap:26px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:up .25s;margin:auto 0}
 @keyframes up{from{transform:translateY(16px);opacity:0}}
 .mbox h3{margin:0 0 4px;font:600 26px/1.2 var(--serif)}
 .mbox .a{color:var(--muted)}
@@ -291,3 +293,8 @@ footer{margin:60px 0 0;padding:26px 0 90px;border-top:1px solid var(--line);colo
 .drop .ic{color:var(--amber2)}
 @media (prefers-reduced-motion:reduce){.stat.on .flm.lit{animation:none}}
 @media (max-width:760px){.week{gap:1px}.week svg{width:12px;height:12px}}
+
+/* выбор обложки при загрузке */
+.cvpick{display:flex;gap:14px;align-items:center}
+.cvpick .cover{width:64px;flex:none}
+.cvpick small{color:var(--muted,#6b7280);display:block;margin-top:4px}

@@ -44,6 +44,13 @@ public class Book {
 
     private Instant createdAt = Instant.now();
 
+    /** Номер версии обложки: 0 — обложки нет (рисуется сама), больше 0 — есть картинка. */
+    @Column(nullable = false, columnDefinition = "INT DEFAULT 0")
+    private int coverVer;
+
+    public int getCoverVer() { return coverVer; }
+    public void setCoverVer(int coverVer) { this.coverVer = coverVer; }
+
     public Long getId() { return id; }
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }

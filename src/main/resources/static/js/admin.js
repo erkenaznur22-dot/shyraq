@@ -131,7 +131,17 @@ function editBook(b, after) {
   <label class="fld"><span>Жанр</span><input id="eG" maxlength="100" value="${esc(b.genre || "")}"></label>
   <label class="fld"><span>Язык текста</span><select id="eL">${Object.entries(LANG).map(([k, v]) => `<option value="${k}" ${b.lang === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
   <label class="fld"><span>Описание</span><textarea id="eD" rows="3" maxlength="2000">${esc(b.desc || "")}</textarea></label>
+  <div class="fld"><span>Обложка</span><div style="display:flex;gap:12px;align-items:center"><div id="eCv" style="width:60px">${cover(b)}</div>
+   <div><input type="file" id="eC" accept="image/jpeg,image/png,image/webp">${b.cover ? `<br><button type="button" class="b2" id="eCx" style="margin-top:6px">Убрать картинку</button>` : ""}</div></div></div>
   <button class="btn wide">Сохранить</button></form>`);
+ m.querySelector("#eC").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append("cover", f);
+  try { const nb = await api("/books/" + b.id + "/cover", { method: "POST", body: fd }); b.cover = nb.cover; m.querySelector("#eCv").innerHTML = cover(b); toast("Обложка сохранена"); }
+  catch (x) { toast(x.message); }
+ };
+ const cx = m.querySelector("#eCx");
+ if (cx) cx.onclick = async () => { try { await api("/books/" + b.id + "/cover", { method: "DELETE" }); b.cover = null; m.querySelector("#eCv").innerHTML = cover(b); cx.remove(); toast("Картинка убрана"); } catch (x) { toast(x.message); } };
  m.querySelector("#ef").onsubmit = async e => {
   e.preventDefault();
   try {
@@ -212,12 +222,14 @@ function add() {
    <label class="fld"><span>Название (если не указано в файле)</span><input id="aT" maxlength="250"></label>
    <label class="fld"><span>Автор</span><input id="aA" maxlength="250"></label>
    <label class="fld"><span>Описание</span><textarea id="aD" rows="3" maxlength="2000"></textarea></label>
+   <label class="fld"><span>Обложка (картинка, необязательно)</span><input type="file" id="aC" accept="image/jpeg,image/png,image/webp"></label>
    <p class="err" id="aE" hidden></p>
    <button class="btn" id="aGo">Опубликовать</button></form></div>`);
  $("af").onsubmit = async e => {
   e.preventDefault();
   const fd = new FormData();
   fd.append("file", $("aF").files[0]); fd.append("title", $("aT").value); fd.append("author", $("aA").value); fd.append("desc", $("aD").value);
+  if ($("aC").files[0]) fd.append("cover", $("aC").files[0]);
   $("aGo").disabled = true; $("aGo").textContent = "Загружаю…"; $("aE").hidden = true;
   try { const b = await api("/books/upload", { method: "POST", body: fd }); toast("Опубликовано: " + b.title); go("books"); }
   catch (x) { $("aE").textContent = x.message; $("aE").hidden = false; $("aGo").disabled = false; $("aGo").textContent = "Опубликовать"; }

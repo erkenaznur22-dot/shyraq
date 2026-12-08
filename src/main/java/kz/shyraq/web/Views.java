@@ -40,6 +40,7 @@ public final class Views {
         m.put("ownerId", b.getOwnerId());
         m.put("ownerName", ownerName);
         m.put("createdAt", b.getCreatedAt());
+        m.put("cover", b.getCoverVer() > 0 ? "/api/books/" + b.getId() + "/cover?v=" + b.getCoverVer() : null);
         if (p != null) m.put("progress", Map.of("ch", p.getChapter(), "pos", p.getPos(), "at", p.getUpdatedAt()));
         return m;
     }

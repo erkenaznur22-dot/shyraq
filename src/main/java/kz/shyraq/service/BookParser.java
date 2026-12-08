@@ -87,6 +87,12 @@ public class BookParser {
         for (String raw : lines) {
             String l = raw.stripTrailing();
             if (l.isBlank()) { flush(paras, cur); continue; }
+            String t = l.trim();
+            if (t.length() < 70 && HEAD.matcher(t).find()) {   // заголовок главы — отдельной строкой
+                flush(paras, cur);
+                paras.add(t);
+                continue;
+            }
             if (indented && l.matches("^\\s{2,}\\S.*")) flush(paras, cur);
             if (cur.length() > 0) cur.append(' ');
             cur.append(l.trim());
@@ -126,6 +132,7 @@ public class BookParser {
                 book.author = (fn + " " + ln).trim();
             }
         }
+        try { fb2Cover(x, ti, book); } catch (Exception ignored) { }
         NodeList bodies = x.getElementsByTagNameNS("*", "body");
         for (int i = 0; i < bodies.getLength(); i++) {
             org.w3c.dom.Element body = (org.w3c.dom.Element) bodies.item(i);
@@ -133,6 +140,32 @@ public class BookParser {
             walkSection(body, "", book.chapters);
         }
         return book;
+    }
+
+    /** В FB2 обложка — это <coverpage><image l:href="#id"/>, а сама картинка лежит в <binary id="id"> в base64. */
+    private void fb2Cover(org.w3c.dom.Document x, org.w3c.dom.Element ti, ParsedBook book) {
+        if (ti == null) return;
+        org.w3c.dom.Element cp = first(ti, "coverpage");
+        if (cp == null) return;
+        org.w3c.dom.Element img = first(cp, "image");
+        if (img == null) return;
+        String href = "";
+        org.w3c.dom.NamedNodeMap at = img.getAttributes();
+        for (int i = 0; i < at.getLength(); i++) {
+            Node a = at.item(i);
+            String n = a.getLocalName() != null ? a.getLocalName() : a.getNodeName();
+            if (n.equals("href") || n.endsWith(":href")) href = a.getNodeValue();
+        }
+        String id = href.startsWith("#") ? href.substring(1) : href;
+        NodeList bins = x.getElementsByTagNameNS("*", "binary");
+        for (int i = 0; i < bins.getLength(); i++) {
+            org.w3c.dom.Element b = (org.w3c.dom.Element) bins.item(i);
+            if (id.equals(b.getAttribute("id"))) {
+                book.cover = java.util.Base64.getMimeDecoder().decode(b.getTextContent().trim());
+                book.coverMime = b.getAttribute("content-type");
+                return;
+            }
+        }
     }
 
     private void walkSection(org.w3c.dom.Element sec, String prefix, List<Chapter> out) {
@@ -189,6 +222,7 @@ public class BookParser {
             org.w3c.dom.Element el = (org.w3c.dom.Element) it.item(i);
             items.put(el.getAttribute("id"), el.getAttribute("href"));
         }
+        try { epubCover(opf, it, files, base, book); } catch (Exception ignored) { }
         NodeList spine = opf.getElementsByTagNameNS("*", "itemref");
         for (int i = 0; i < spine.getLength(); i++) {
             String href = items.get(((org.w3c.dom.Element) spine.item(i)).getAttribute("idref"));
@@ -200,6 +234,34 @@ public class BookParser {
             book.chapters.addAll(htmlToChapters(Jsoup.parse(new String(html, StandardCharsets.UTF_8))));
         }
         return book;
+    }
+
+    /** Ищем обложку EPUB: properties="cover-image" (EPUB 3), <meta name="cover"> (EPUB 2) или картинку со словом cover. */
+    private void epubCover(org.w3c.dom.Document opf, NodeList it, Map<String, byte[]> files, String base, ParsedBook book) {
+        String href = null, mime = null;
+        String metaId = null;
+        NodeList metas = opf.getElementsByTagNameNS("*", "meta");
+        for (int i = 0; i < metas.getLength(); i++) {
+            org.w3c.dom.Element m = (org.w3c.dom.Element) metas.item(i);
+            if ("cover".equals(m.getAttribute("name"))) metaId = m.getAttribute("content");
+        }
+        org.w3c.dom.Element byName = null;
+        for (int i = 0; i < it.getLength(); i++) {
+            org.w3c.dom.Element el = (org.w3c.dom.Element) it.item(i);
+            String mt = el.getAttribute("media-type");
+            if (!mt.startsWith("image/")) continue;
+            if (el.getAttribute("properties").contains("cover-image") || el.getAttribute("id").equals(metaId)) {
+                href = el.getAttribute("href"); mime = mt; break;
+            }
+            if (byName == null && (el.getAttribute("id") + el.getAttribute("href")).toLowerCase().contains("cover")) byName = el;
+        }
+        if (href == null && byName != null) { href = byName.getAttribute("href"); mime = byName.getAttribute("media-type"); }
+        if (href == null) return;
+        String path = base + href;
+        byte[] img = files.get(path);
+        if (img == null) img = files.get(URLDecoder.decode(path, StandardCharsets.UTF_8));
+        if (img == null) img = files.get(java.nio.file.Paths.get(path).normalize().toString().replace('\\', '/'));
+        if (img != null) { book.cover = img; book.coverMime = mime; }
     }
 
     /** Из HTML берём заголовки h1-h3 как главы, а p/div/li — как абзацы. */
