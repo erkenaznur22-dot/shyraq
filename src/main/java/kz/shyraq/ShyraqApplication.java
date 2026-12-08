@@ -20,7 +20,10 @@ public class ShyraqApplication {
      */
     static void usePostgresIfGiven(String url) {
         if (url == null || url.isBlank()) return;
-        URI u = URI.create(url.trim().replaceFirst("^postgres(ql)?://", "http://"));
+        // строку могли скопировать вместе с «psql '...'» или кавычками — берём только сам адрес
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("postgres(ql)?://[^\\s'\"]+").matcher(url);
+        if (!m.find()) { System.err.println("DATABASE_URL не похожа на postgresql://... — используем H2"); return; }
+        URI u = URI.create(m.group().replaceFirst("^postgres(ql)?://", "http://"));
         String[] cred = u.getRawUserInfo() == null ? new String[0] : u.getRawUserInfo().split(":", 2);
         String query = u.getRawQuery() == null ? "sslmode=require" : u.getRawQuery().replaceAll("&?channel_binding=[a-z]+", "").replaceFirst("^&", "");
         System.setProperty("spring.datasource.url", "jdbc:postgresql://" + u.getHost()
