@@ -24,9 +24,9 @@ public class ShyraqApplication {
             return;
         }
         // строку могли скопировать вместе с «psql '...'» или кавычками — берём только сам адрес
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("postgres(ql)?://[^\\s'\"]+").matcher(url);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("postgres(ql)?://[^\\s'\"]+", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(url);
         if (!m.find()) { System.out.println("[Шырақ] DATABASE_URL не похожа на postgresql://... — база H2"); return; }
-        URI u = URI.create(m.group().replaceFirst("^postgres(ql)?://", "http://"));
+        URI u = URI.create(m.group().replaceFirst("(?i)^postgres(ql)?://", "http://"));
         String[] cred = u.getRawUserInfo() == null ? new String[0] : u.getRawUserInfo().split(":", 2);
         String query = u.getRawQuery() == null ? "sslmode=require" : u.getRawQuery().replaceAll("&?channel_binding=[a-z]+", "").replaceFirst("^&", "");
         System.setProperty("spring.datasource.url", "jdbc:postgresql://" + u.getHost()
