@@ -1,0 +1,21 @@
+{
+  // Запуск «Шырақ»: вкладка Run and Debug (Ctrl+Shift+D) → «Запустить Шырақ» → F5
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Запустить Шырақ",
+      "request": "launch",
+      "mainClass": "kz.shyraq.ShyraqApplication",
+      "projectName": "shyraq",
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      // когда сервер запустится, браузер откроется сам
+      "serverReadyAction": {
+        "pattern": "Started ShyraqApplication",
+        "uriFormat": "http://localhost:8080",
+        "action": "openExternally"
+      }
+    }
+  ]
+}

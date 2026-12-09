@@ -1,0 +1,7 @@
+{
+  // VS Code предложит поставить эти расширения при открытии папки
+  "recommendations": [
+    "vscjava.vscode-java-pack",
+    "vmware.vscode-boot-dev-pack"
+  ]
+}

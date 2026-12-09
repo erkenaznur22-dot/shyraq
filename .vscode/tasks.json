@@ -1,0 +1,22 @@
+{
+  // Запасной способ: Terminal → Run Task… → «Шырақ: запустить через Maven»
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Шырақ: запустить через Maven",
+      "type": "shell",
+      "command": "./mvnw spring-boot:run",
+      "windows": { "command": ".\\mvnw.cmd spring-boot:run" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Шырақ: собрать shyraq.jar",
+      "type": "shell",
+      "command": "./mvnw -DskipTests package",
+      "windows": { "command": ".\\mvnw.cmd -DskipTests package" },
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

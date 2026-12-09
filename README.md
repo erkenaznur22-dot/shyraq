@@ -51,6 +51,15 @@ src/main/java/kz/shyraq/
 src/main/resources/static/    index.html (сайт), admin.html (админка), css, js
 ```
 
+## Как открыть и запустить в VS Code
+1. Установите Java 17 или новее (JDK): https://adoptium.net (Latest LTS), при установке включите «Set JAVA_HOME».
+2. В VS Code: File → Open Folder → папка проекта. Согласитесь поставить предложенные расширения (Extension Pack for Java, Spring Boot Extension Pack).
+3. Подождите, пока внизу справа закончится «Importing Maven project» (в первый раз 1–3 минуты).
+4. Слева вкладка Run and Debug (Ctrl+Shift+D) → «Запустить Шырақ» → зелёная кнопка ▶ (или F5). Браузер сам откроет http://localhost:8080
+5. Остановить — красный квадрат ■ сверху.
+
+Запасной способ: Terminal → Run Task… → «Шырақ: запустить через Maven» (Maven скачается сам через mvnw).
+
 ## Сборка из исходников
 ```
 mvn package
